@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>თამადა</title>
+<meta name="description" content="ისწავლე სუფრის რიგი და შექმენი შენი პირველი სადღეგრძელო — ქართული სუფრის თანამგზავრი.">
+<meta name="theme-color" content="#1b1411">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg: #1b1411; --bg-2: #150f0d;
+    --surface: #251c18; --surface-2: #2f241f; --surface-3:#3a2c25;
+    --border: #3d2e26;
+    --text: #f3e8da; --text-muted: #b5a08d; --text-faint: #7d6c5e;
+    --accent: #cb9256; --accent-strong: #e0ab6c;
+    --brick: #9a4638; --brick-strong: #b7594a;
+    --gold-line: #4a3a2e;
+    --clay: #a8613f; --clay-dark: #6e3d26; --clay-light: #c98459;
+    --vine: #7f9463; --vine-dark: #57683f;
+    --grape: #5b3a52; --grape-light: #8a5f7d;
+    --danger: #b7594a;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(120% 140% at 18% -10%, #2a1f19 0%, var(--bg) 45%, var(--bg-2) 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family:'Noto Sans Georgian','Noto Sans',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{ font-family:inherit; }
+  a{ color:inherit; }
+  .app-shell{
+    max-width: 480px; margin: 0 auto;
+    min-height: 100vh;
+    display:flex; flex-direction:column;
+    padding: env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+  }
+  .view{ flex:1 1 auto; display:flex; flex-direction:column; padding: 18px 20px 28px; }
+
+  /* topbar */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding: 4px 0 14px; flex:0 0 auto; }
+  .iconbtn{ width:36px; height:36px; border-radius:50%; background:var(--surface-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; color:var(--text-muted); flex:0 0 auto; cursor:pointer; }
+  .iconbtn svg{ width:18px; height:18px; }
+  .brandmark{ display:flex; align-items:center; gap:8px; font-family:'Noto Serif Georgian',serif; font-weight:700; font-size:1.05rem; }
+  .brandmark .glyph{ color:var(--accent); font-size:1.2rem; }
+  .steps-dots{ display:flex; gap:6px; }
+  .steps-dots span{ width:6px; height:6px; border-radius:50%; background:var(--border); display:block; }
+  .steps-dots span.done{ background:var(--accent); }
+  .steps-dots span.now{ background:var(--brick-strong); width:16px; border-radius:3px; }
+
+  .hero-icon{ display:block; margin: 6px auto 14px; }
+  h1.home-title{ font-family:'Noto Serif Georgian',serif; font-size:1.5rem; font-weight:600; text-align:center; line-height:1.35; margin:0 0 8px; text-wrap:balance; }
+  p.home-sub{ text-align:center; color:var(--text-faint); font-size:.85rem; margin:0 0 24px; font-style:italic; line-height:1.55; }
+
+  .btn{ border:none; border-radius:14px; padding:14px; font-weight:600; font-size:.92rem; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; width:100%; }
+  .btn svg, .next-btn svg{ width:16px; height:16px; flex:0 0 auto; }
+  .btn-primary{ background:linear-gradient(180deg, var(--brick-strong), var(--brick)); color:#fbe9df; box-shadow:0 10px 22px -10px rgba(154,70,56,.55); margin-bottom:10px; }
+  .btn-secondary{ background:var(--surface-2); color:var(--text); border:1px solid var(--border); margin-bottom:10px; }
+  .btn-ghost{ background:transparent; color:var(--text-muted); border:1px solid var(--border); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  .quicklinks{ margin-top:auto; display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top: 14px; }
+  .qlink{ background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.68rem; color:var(--text-muted); text-align:center; line-height:1.3; cursor:pointer; }
+  .qlink svg{ width:20px; height:20px; color:var(--accent); }
+
+  .picker-title{ font-family:'Noto Serif Georgian',serif; font-size:1.28rem; font-weight:600; margin:4px 0 4px; text-wrap:balance; }
+  .picker-sub{ color:var(--text-faint); font-size:.8rem; margin:0 0 16px; }
+  .vine-rule{ display:block; width:120px; height:18px; margin:2px 0 20px; }
+
+  .option-list{ display:flex; flex-direction:column; gap:10px; }
+  .option-card{ display:flex; align-items:center; gap:12px; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:14px; padding:12px 14px; cursor:pointer; text-align:left; width:100%; }
+  .option-card.selected{ border-color:var(--accent); background:rgba(203,146,86,.09); }
+  .icon-badge{ width:40px; height:40px; border-radius:11px; flex:0 0 auto; background:var(--surface); border:1px solid var(--gold-line);
+    display:flex; align-items:center; justify-content:center; color:var(--accent-strong); }
+  .icon-badge svg{ width:20px; height:20px; }
+  .icon-badge.sm{ width:32px; height:32px; border-radius:9px; }
+  .icon-badge.sm svg{ width:16px; height:16px; }
+  .option-text b{ display:block; font-size:.88rem; font-weight:600; color:var(--text); }
+  .option-text span{ display:block; font-size:.72rem; color:var(--text-faint); margin-top:2px; }
+
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:.74rem; color:var(--text-faint); margin-bottom:6px; letter-spacing:.02em; }
+  .field input[type=text]{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:11px;
+    padding:12px 13px; color:var(--text); font-size:.9rem; font-family:inherit;
+  }
+  .field input[type=text]:focus{ outline:none; border-color:var(--accent); }
+  .field input[type=text]::placeholder{ color:var(--text-faint); }
+  .field.invalid input{ border-color:var(--danger); }
+  .gender-row{ display:flex; gap:8px; margin-top:8px; }
+  .pill{ border:1px solid var(--border); background:var(--surface-2); color:var(--text-muted); border-radius:999px; padding:8px 16px; font-size:.82rem; cursor:pointer; }
+  .pill.selected{ background:var(--brick-strong); color:#fbe9df; border-color:var(--brick-strong); }
+
+  .card{ background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card-head{ display:flex; align-items:center; gap:8px; font-size:.94rem; font-weight:600; margin-bottom:10px; }
+  .check-row{ display:flex; align-items:center; gap:10px; padding:9px 0; cursor:pointer; font-size:.88rem; color:var(--text); }
+  .check-row input{ width:18px; height:18px; accent-color: var(--accent); }
+  .sub-fields{ padding-left:28px; display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .sub-name-row{ display:flex; gap:8px; align-items:center; }
+  .sub-name-row input[type=text]{ flex:1 1 auto; background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:9px 11px; color:var(--text); font-size:.85rem; }
+  .tiny-check{ display:flex; align-items:center; gap:5px; font-size:.7rem; color:var(--text-faint); white-space:nowrap; }
+  .tiny-check input{ width:14px; height:14px; accent-color: var(--brick-strong); }
+  .add-link{ background:none; border:none; color:var(--accent-strong); font-size:.78rem; cursor:pointer; padding:2px 0; text-align:left; }
+  .remove-x{ background:none; border:none; color:var(--text-faint); font-size:1rem; cursor:pointer; padding:0 4px; }
+  .hint{ font-size:.72rem; color:var(--text-faint); margin-top:10px; line-height:1.5; }
+
+  .bottom-bar{ position:sticky; bottom:0; padding-top:14px; margin-top:auto; }
+
+  /* toast viewer */
+  .toast-topbar{ display:flex; align-items:center; justify-content:space-between; padding:4px 0 14px; }
+  .toast-progress{ height:3px; background:var(--border); border-radius:3px; overflow:hidden; margin:0 0 18px; }
+  .toast-progress i{ display:block; height:100%; background:linear-gradient(90deg, var(--accent), var(--brick-strong)); transition:width .35s ease; }
+  .toast-count{ font-size:.68rem; color:var(--text-faint); text-align:center; margin-bottom:16px; letter-spacing:.04em; }
+  .toast-icon{ width:56px; height:56px; border-radius:50%; margin:0 auto 16px; background:var(--surface-2); border:1px solid var(--vine-dark);
+    display:flex; align-items:center; justify-content:center; color:var(--accent-strong); }
+  .toast-icon svg{ width:27px; height:27px; }
+  .toast-kicker{ text-align:center; font-size:.68rem; color:var(--text-faint); letter-spacing:.06em; margin-bottom:6px; }
+  .toast-name{ font-family:'Noto Serif Georgian',serif; text-align:center; font-size:1.3rem; font-weight:600; margin:0 0 16px; text-wrap:balance; }
+  .toast-body{ color:var(--text-muted); font-size:.92rem; line-height:1.8; text-align:center; flex:1 1 auto; }
+  .toast-actions{ display:flex; gap:8px; margin-top:20px; }
+  .icon-btn{ width:44px; height:44px; border-radius:12px; flex:0 0 auto; background:var(--surface-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; color:var(--text-muted); cursor:pointer; }
+  .icon-btn svg{ width:18px; height:18px; }
+  .icon-btn.on{ color: var(--accent-strong); border-color: var(--accent); }
+  .next-btn{ flex:1 1 auto; background:var(--brick-strong); color:#fbe9df; border:none; border-radius:12px; font-weight:600; font-size:.88rem; cursor:pointer; }
+  .toast-body[data-size="lg"]{ font-size:1.08rem; }
+  .toast-body[data-size="sm"]{ font-size:.82rem; }
+  .toast-done{ text-align:center; padding-top:30px; }
+  .toast-done h2{ font-family:'Noto Serif Georgian',serif; font-size:1.3rem; margin-bottom:10px; }
+
+  /* library */
+  .lib-tabs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px; }
+  .lib-tab{ flex:0 0 auto; padding:7px 13px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); font-size:.76rem; color:var(--text-muted); cursor:pointer; white-space:nowrap; }
+  .lib-tab.selected{ background:var(--brick-strong); border-color:var(--brick-strong); color:#fbe9df; }
+  .lib-item{ background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:13px 14px; margin-bottom:10px; }
+  .lib-item .lt{ font-size:.68rem; color:var(--accent-strong); letter-spacing:.03em; margin-bottom:4px; }
+  .lib-item .ln{ font-family:'Noto Serif Georgian',serif; font-weight:600; font-size:.98rem; margin-bottom:6px; }
+  .lib-item p{ margin:0; font-size:.82rem; color:var(--text-muted); line-height:1.6; }
+
+  /* guide pages */
+  .guide-hero{ text-align:center; margin-bottom:18px; }
+  .guide-hero .icon-badge{ margin:0 auto 12px; width:52px; height:52px; border-radius:14px; }
+  .guide-hero .icon-badge svg{ width:24px; height:24px; }
+  .guide-hero h1{ font-family:'Noto Serif Georgian',serif; font-size:1.35rem; margin:0 0 6px; }
+  .guide-hero p{ color:var(--text-faint); font-size:.82rem; margin:0; }
+  .rule-card{ display:flex; gap:12px; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:13px 14px; margin-bottom:10px; align-items:flex-start; }
+  .rule-num{ font-family:'Noto Serif Georgian',serif; color:var(--accent-strong); font-weight:700; font-size:1rem; flex:0 0 auto; }
+  .rule-card p{ margin:0; font-size:.84rem; color:var(--text-muted); line-height:1.6; }
+  .glossary-row{ display:flex; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .glossary-row:last-child{ border-bottom:none; }
+  .glossary-term{ font-family:'Noto Serif Georgian',serif; font-weight:600; font-size:.92rem; flex:0 0 auto; min-width:110px; }
+  .glossary-def{ font-size:.82rem; color:var(--text-muted); line-height:1.55; text-align:right; }
+  .wine-card{ background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px; }
+  .wine-card .wt{ display:flex; align-items:center; gap:8px; font-family:'Noto Serif Georgian',serif; font-weight:600; font-size:.98rem; margin-bottom:5px; }
+  .wine-dot{ width:11px; height:11px; border-radius:50%; flex:0 0 auto; }
+  .wine-card p{ margin:0; font-size:.82rem; color:var(--text-muted); line-height:1.6; }
+  .prose{ font-size:.88rem; color:var(--text-muted); line-height:1.85; }
+  .prose p{ margin:0 0 14px; }
+
+  ::-webkit-scrollbar{ width:0; height:0; }
+</style>
+</head>
+<body>
+<div class="app-shell"><div id="app"></div></div>
+
+<script>
+/* ============ ICONS ============ */
+const ICON = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  leaf:'<path d="M4 20c8-1 14-7 15-15-8 1-14 7-15 15z"/><path d="M6 18c3-4 7-8 11-11"/>',
+  mountain:'<path d="M3 19l6-10 4 6 2-3 6 7z"/>',
+  candle:'<path d="M12 3c1.5 2 2 3.5 1 5-1.5 1-1.5 2.5 0 3.5"/><rect x="9" y="11" width="6" height="9" rx="1"/>',
+  cake:'<path d="M12 6v3M9 3.5c0 1.5 1.3 1.5 1.3 3M13.7 3.5c0 1.5 1.3 1.5 1.3 3"/><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M5 15h14"/>',
+  rings:'<circle cx="9" cy="15" r="4"/><circle cx="16" cy="15" r="4"/><path d="M11 8l2 4"/>',
+  glasses:'<path d="M8 21V13a2 2 0 012-2h1M16 21V13a2 2 0 00-2-2h-1M9 6l3-3 3 3M12 3v8"/>',
+  home:'<path d="M4 11l8-7 8 7M6 10v10h12V10"/>',
+  umbrella:'<path d="M4 12a8 8 0 0116 0H4z"/><path d="M12 12v7a2 2 0 01-4 0"/><path d="M12 4v1"/>',
+  siblings:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="2.4"/><path d="M4 20c0-3.5 2.5-6 5-6s5 2.5 5 6M13 20c.3-2.6 2-4.4 3.8-4.4S20.6 17.4 21 20"/>',
+  tree:'<path d="M12 3l5 7h-3l4 6h-4v5h-4v-5H6l4-6H7z"/>',
+  shield:'<path d="M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6l7-3z"/>',
+  flower:'<circle cx="12" cy="8" r="2.3"/><circle cx="8" cy="12" r="2.3"/><circle cx="16" cy="12" r="2.3"/><circle cx="12" cy="16" r="2.3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  heart:'<path d="M12 20s-7-4.4-9.5-9C.8 7.5 3 4 6.5 4 9 4 11 6 12 7c1-1 3-3 5.5-3C21 4 23.2 7.5 21.5 11 19 15.6 12 20 12 20z"/>',
+  pulse:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+  sprout:'<path d="M12 21v-8M12 13c-4 0-6-3-6-7 4 0 6 2 6 6M12 13c4 0 6-3 6-7-4 0-6 2-6 6"/>',
+  door:'<path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17M6 21h12M14 12h.01"/>',
+  road:'<path d="M9 3L5 21M15 3l4 18M12 8v2M12 14v2"/>',
+  book:'<path d="M4 5a2 2 0 012-2h9a2 2 0 012 2v14l-6.5-3L4 19V5z"/>',
+  list:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  arrowLeft:'<path d="M8 3l8 8-8 8"/>',
+  chevronLeft:'<path d="M15 5l-7 7 7 7"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  size:'<path d="M4 20l7-16M13 20l7-16M6 14h6"/>',
+  share:'<path d="M4 4v6h6M20 20v-6h-6M20 4a9 9 0 00-14 3M4 20a9 9 0 0014-3"/>',
+  qvevriSmall:'<path d="M9 3c.7 0 1 .4 1 .9 1.4.5 1.9 2.4 1.9 3.4 0 3-1.3 5.7-3 7.2-1.7-1.5-3-4.2-3-7.2 0-1 .5-2.9 1.9-3.4C7.9 3.4 8.3 3 9 3z"/>',
+  cup:'<path d="M4 9c0 3 2.2 5 5 5s5-2 5-5M4 9h10M4 9l1-4h8l1 4"/>'
+};
+function svg(name, cls){ return `<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[name]||''}</svg>`; }
+function vineRule(){
+  return `<svg class="vine-rule" viewBox="0 0 130 18" fill="none">
+    <path d="M2 9c9-8 17-8 24 0s17 8 24 0 17-8 24 0 17 8 24 0 15-6 20-2" stroke="var(--vine)" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M24 5c-3-3-1-6 2-6 2 3 1 6-2 6z" fill="var(--vine)"/>
+    <path d="M74 5c3-3 1-6-2-6-2 3-1 6 2 6z" fill="var(--vine)"/>
+    <g fill="var(--grape)"><circle cx="98" cy="11" r="1.6"/><circle cx="101" cy="9" r="1.6"/><circle cx="98" cy="14" r="1.5"/><circle cx="101.5" cy="12.5" r="1.4"/></g>
+  </svg>`;
+}
+function heroArt(){
+  return `<svg class="hero-icon" viewBox="0 0 220 148" fill="none" style="width:78%;max-width:220px;height:auto;">
+    <defs>
+      <linearGradient id="clayBody" x1="22" y1="10" x2="78" y2="122" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#c98459"/><stop offset="0.55" stop-color="#a8613f"/><stop offset="1" stop-color="#6e3d26"/>
+      </linearGradient>
+      <linearGradient id="hornBody" x1="8" y1="10" x2="60" y2="112" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#7a4c2c"/><stop offset="0.6" stop-color="#4f2f1a"/><stop offset="1" stop-color="#2c190d"/>
+      </linearGradient>
+      <linearGradient id="phialeBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e0ab6c"/><stop offset="1" stop-color="#a8613f"/>
+      </linearGradient>
+    </defs>
+    <g transform="translate(4,6) rotate(18 40 60)">
+      <path d="M46 6 C 66 16 70 44 58 68 C 50 84 36 96 20 108 C 13 96 14 78 10 58 C 7 38 13 18 30 8 C 35 5 41 4 46 6 Z"
+            fill="url(#hornBody)" stroke="#1c0f07" stroke-width="1.6" stroke-linejoin="round"/>
+      <ellipse cx="38" cy="9" rx="16" ry="6" fill="#8a5a34" stroke="#1c0f07" stroke-width="1.3" transform="rotate(-10 38 9)"/>
+      <path d="M18 30c8 5 26 5 34-2M14 46c9 6 30 6 38-3M13 62c9 6 28 5 35-3" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+      <circle cx="21" cy="105" r="2.8" fill="var(--accent)"/>
+    </g>
+    <g transform="translate(96,120)">
+      <ellipse cx="14" cy="16" rx="18" ry="6.5" fill="url(#phialeBody)" stroke="#5c3220" stroke-width="1.3"/>
+      <path d="M-4 16c0 4.5 8 8 18 8s18-3.5 18-8" fill="none" stroke="#5c3220" stroke-width="1.3"/>
+      <ellipse cx="14" cy="16" rx="18" ry="6.5" fill="none" stroke="#5c3220" stroke-width="1.1"/>
+      <circle cx="14" cy="16" r="2.6" fill="#7a4326"/>
+    </g>
+    <g transform="translate(126,110)">
+      <ellipse cx="14" cy="14" rx="15" ry="5.5" fill="url(#phialeBody)" stroke="#5c3220" stroke-width="1.3"/>
+      <path d="M-1 14c0 4 6.5 7 15 7s15-3 15-7" fill="none" stroke="#5c3220" stroke-width="1.3"/>
+      <ellipse cx="14" cy="14" rx="15" ry="5.5" fill="none" stroke="#5c3220" stroke-width="1.1"/>
+      <circle cx="14" cy="14" r="2.2" fill="#7a4326"/>
+    </g>
+    <g transform="translate(76,4)">
+      <path d="M50 8c10 0 14 5 14 10 14 4 16 24 16 34 0 30-10 55-30 72-20-17-30-42-30-72 0-10 2-30 16-34 0-5 4-10 14-10z" fill="url(#clayBody)" stroke="#4a2a1a" stroke-width="1.6" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="9" rx="9" ry="3.2" fill="#8a4d30" stroke="#4a2a1a" stroke-width="1.2"/>
+      <path d="M37 20c5 2 21 2 26 0" stroke="#4a2a1a" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+      <g stroke="#5f7245" stroke-width="1.6" fill="none" stroke-linecap="round">
+        <path d="M28 40c8-6 12 4 20-2s10-8 18-3"/><path d="M31 37c-3-3-3-6-1-8M65 36c3-3 4-6 2-8"/>
+      </g>
+      <g fill="#6f8552" stroke="#4c5c37" stroke-width=".6">
+        <path d="M35 33c-4-2-6 1-5 5 3 1 6-1 5-5z"/><path d="M48 31c-1-4-5-5-7-2 1 3 5 4 7 2z"/><path d="M60 33c4-2 7 1 6 5-4 1-7-1-6-5z"/>
+      </g>
+      <g fill="#5b3a52"><circle cx="33" cy="48" r="2.6"/><circle cx="37.5" cy="50" r="2.6"/><circle cx="33" cy="53" r="2.6"/><circle cx="37.5" cy="55.4" r="2.6"/><circle cx="33.5" cy="58" r="2.4"/></g>
+      <g fill="#5b3a52"><circle cx="63" cy="47" r="2.6"/><circle cx="58.5" cy="49" r="2.6"/><circle cx="63" cy="52" r="2.6"/><circle cx="58.5" cy="54.4" r="2.6"/><circle cx="62.5" cy="57" r="2.4"/></g>
+      <circle cx="32" cy="47" r=".8" fill="#a97f9a"/><circle cx="62" cy="46" r=".8" fill="#a97f9a"/>
+      <path d="M32 82c6 4 30 4 36 0" stroke="#8a4d30" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
+    </g>
+  </svg>`;
+}
+
+/* ============ OCCASIONS ============ */
+const OCCASIONS = [
+  {key:'dabadeba', label:'დაბადების დღე', icon:'cake'},
+  {key:'qorwili', label:'ქორწილი', icon:'rings'},
+  {key:'xsenena', label:'ხსენება', icon:'candle'},
+  {key:'megobruli', label:'მეგობრული სუფრა', icon:'glasses'},
+  {key:'ojaxuri', label:'ოჯახური სუფრა', icon:'home'}
+];
+const DIFFICULTIES = [
+  {key:'mokle', label:'მარტივი', desc:'მოკლე და თბილი სადღეგრძელოები — დამწყები თამადისთვის', icon:'road'},
+  {key:'rTuli', label:'რთული', desc:'ვრცელი სადღეგრძელოები — ანდაზითა და მეტაფორით, გამოცდილი მთქმელისთვის', icon:'book'}
+];
+
+/* ============ TOAST CONTENT ============
+   თითოეული სლოტი: { icon, category, mokle:{title,text}, rTuli:{title,text} }
+   ტექსტში {{token}}-ები html-გენერაციისას იცვლება კონკრეტული მონაცემებით. */
+const SLOTS = {
+  god:{ icon:'sun', category:'რწმენა', mokle:{title:'უფლის სადღეგრძელო', text:'პირველი სადღეგრძელო უფალს ეკუთვნის. გმადლობთ, ღმერთო, ამ დღისთვის და ამ სუფრისთვის — გვიფარეთ და მშვიდობა მოგვეცით. უფალს გაუმარჯოს!'},
+    rTuli:{title:'უფლის სადღეგრძელო', text:'პირველ ფიალას უფლისკენ ვწევთ ხელს — მისი წყალობით ვართ დღეს აქ შეკრებილნი, მისი ნებით გვაქვს პური და მარილი ამ სუფრაზე. დღეს სიწმინდით და მადლიერებით ავავსოთ ეს თასები და ვთხოვოთ მხოლოდ ერთი — გვქონდეს ჯანმრთელობა და გვერდში გვყავდეს ერთმანეთი. უფალს გაუმარჯოს!'} },
+  peace:{ icon:'leaf', category:'რწმენა', mokle:{title:'მშვიდობის სადღეგრძელო', text:'მეორე სადღეგრძელო მშვიდობას ეკუთვნის — ჩვენს ოჯახებს, ჩვენს სამშობლოსა და მთელ ქვეყანას მშვიდობა სჭირდება. მშვიდობას გაუმარჯოს!'},
+    rTuli:{title:'მშვიდობის სადღეგრძელო', text:'სანამ სუფრაზე სიცილი და სიმღერა გვისხედან, დავიმახსოვროთ, რომ ეს ყველაფერი მშვიდობის ფასად გვაქვს. ბევრმა თაობამ არ იცოდა ისეთი სიმშვიდე, როგორიც დღეს გვაქვს ჩვენ. ვსვათ იმისთვის, რომ ჩვენს შვილებსაც სამუდამოდ ჰქონდეთ მშვიდი ცა თავს ზემოთ და თბილი სუფრა ჭერქვეშ. მშვიდობას გაუმარჯოს!'} },
+  homeland:{ icon:'mountain', category:'რწმენა', mokle:{title:'სამშობლოს სადღეგრძელო', text:'მესამე — სამშობლოს სადღეგრძელოა. საქართველოზე ლამაზ მიწას ვერსად ვნახავთ — მადლობა მას, რომ დაგვბადა ქართველად. საქართველოს გაუმარჯოს!'},
+    rTuli:{title:'სამშობლოს სადღეგრძელო', text:'ცხრა მთას იქეთაც რომ ვიყოთ, გულით ამ პატარა მიწისკენ ვიხედებით. ჩვენმა წინაპრებმა ხმლით დაიცვეს ეს მთები და ბარი, ჩვენ კი დღეს — შრომითა და პატივისცემით უნდა გავამრავლოთ ის, რაც მოგვცეს. საქართველოს, მის მთებს, მდინარეებსა და ვენახებს დავლიოთ. საქართველოს გაუმარჯოს!'} },
+  shesandobari:{ icon:'candle', category:'ხსოვნა', mokle:{title:'შესანდობარი', text:'დღეს განსაკუთრებულად ვიხსენებთ მათ, ვინც ჩვენთან აღარაა — {{namesList}}. მარადიული განსვენება მიეცეთ.'},
+    rTuli:{title:'შესანდობარი', text:'სანამ სუფრა გრძელდება, ერთი წუთით დავდუმდეთ და გავიხსენოთ ისინი, ვინც აქ ყოფნას ჩვენსავით ისურვებდნენ — {{namesList}}. მათი სახელი ამ სუფრასთან ყოველთვის პატივით იხსენიება. მარადიული განსვენება მიეცეთ.'} },
+
+  dabadeba:{ icon:'cake', category:'დღის გმირი', mokle:{title:'იუბილარის სადღეგრძელო', text:'{{name}}, დღეს განსაკუთრებული დღეა შენთვის. იყავი ჯანმრთელად, იღიმებოდე ისე, როგორც დღეს იცინი, და ყოველი მომდევნო წელი წინაზე უკეთესი გქონდეს. {{name}}-ს გაუმარჯოს!'},
+    rTuli:{title:'იუბილარის სადღეგრძელო', text:'{{name}}, დღეს შენი წლები ერთით მეტდება, მაგრამ ჩვენთვის შენ ყოველთვის ახალგაზრდა დარჩები. ხე რაც მეტ რგოლს იზრდის, მით უფრო ღრმად იდგამს ფესვს — ასეც შენ, ყოველი გავლილი წელი შენს სიბრძნესა და სიყვარულს კიდევ უფრო ღრმად ნერგავს ჩვენს გულებში. იყავი ჯანმრთელად, გვერდით გყავდეს ისინი, ვინც გიყვარს, და კიდევ ბევრი დაბადების დღე შევხვდეთ ერთად ამ სუფრასთან. {{name}}-ს გაუმარჯოს!'} },
+  qorwili:{ icon:'rings', category:'დღის გმირი', mokle:{title:'ახალდაქორწინებულთა სადღეგრძელო', text:'დღეს {{groom}} და {{bride}} სამუდამოდ დაუკავშირდნენ ერთმანეთს. მათ გაუმარჯოთ! იყოს მათი გზა ბედნიერი და მათი სახლი — სავსე სიცილითა და პურით.'},
+    rTuli:{title:'ახალდაქორწინებულთა სადღეგრძელო', text:'ორი მდინარე დღეს ერთ კალაპოტში ერთიანდება — {{groom}}-ისა და {{bride}}-ის. გზა, რომელსაც დღეიდან ერთად დაადგებიან, ხან მშვიდი იქნება და ხან ქარიშხლიანი, მაგრამ ნამდვილი სიყვარული სწორედ ასეთ გზაზე მაგრდება. ვუსურვოთ, რომ მათმა სახლმა არასდროს დაინახოს ცარიელი პური და მათმა კარმა არასდროს გაიგონოს წყენის სიტყვა. {{groom}}-სა და {{bride}}-ს გაუმარჯოთ!'} },
+  gardacvlili:{ icon:'candle', category:'ხსოვნა', mokle:{title:'ხსოვნის სადღეგრძელო', text:'დღეს ვიხსენებთ {{name}}-ს. მშვიდობით დაგვხვდეს მისი სახელი ყოველთვის ამ სუფრასთან. მარადიული განსვენება მიეცეს.'},
+    rTuli:{title:'ხსოვნის სადღეგრძელო', text:'დრო გადის, მაგრამ ვინც გულში სამუდამოდაა ჩარგული, ის არასოდეს მიდის ბოლომდე. {{name}}-ის სახელი დღეს ამ სუფრასთან ისევე თბილად ჟღერს, როგორც მაშინ, როცა თვითონ იჯდა აქ ჩვენთან ერთად. მარადიული განსვენება მიეცეს {{name}}-ს.'} },
+  megobruli:{ icon:'glasses', category:'დღის მიზეზი', mokle:{title:'შეკრების სადღეგრძელო', text:'დღეს არც დაბადების დღეა და არც სხვა თარიღი — უბრალოდ მეგობრები შევიკერით ერთმანეთს. ეს სუფრა იმის სადღეგრძელოა, რომ ასეთი შეკრებები ჩვენს ცხოვრებაში ბევრი გვქონდეს.'},
+    rTuli:{title:'შეკრების სადღეგრძელო', text:'საუკეთესო სუფრები ხშირად სწორედ ისეთია, როგორიც დღევანდელი — უმიზეზოდ შეკრებილი, მხოლოდ იმის გამო, რომ ერთმანეთი გვენატრებოდა. ვსვათ იმისთვის, რომ ჩვენი მეგობრობა დროთა განმავლობაში არ გათხელდეს, არამედ პირიქით — ღვინესავით დავყროთ.'} },
+  ojaxuri:{ icon:'home', category:'დღის მიზეზი', mokle:{title:'ოჯახური სუფრის სადღეგრძელო', text:'დღეს მთელი ოჯახი ერთ სუფრასთან შევიკერით. ასეთი დღეები ყველაზე ძვირფასია — ვსვათ იმისთვის, რომ ხშირად გვქონდეს.'},
+    rTuli:{title:'ოჯახური სუფრის სადღეგრძელო', text:'სახლი, სადაც ოჯახი სუფრასთან იკრიბება, არასდროს იცნობს სიცარიელეს. დღეს, როცა ყველანი აქ ვართ, ღირს გავჩერდეთ და დავაფასოთ ეს წუთი — რადგან სწორედ ეს არის ის, რასაც შემდეგ ყველაზე მეტად ვნატრობთ. ჩვენს ოჯახს გაუმარჯოს!'} },
+
+  mSoblebi:{ icon:'umbrella', category:'ოჯახი', mokle:{title:'მშობლების სადღეგრძელო', text:'ჩვენი მშობლების სადღეგრძელოა{{namesParen}}. მათ გვასწავლეს ყველაფერი, რაც ვიცით — და პირველ რიგში, სუფრასთან პატივისცემა. იყვნენ ჯანმრთელად ჩვენს გვერდით.'},
+    rTuli:{title:'მშობლების სადღეგრძელო', text:'მშობლის ხელი ისეთია, რომ პატარაობაში გიჭერს, რომ არ დაეცე, დიდობაში კი უკან გიდგას, რომ თუ დაეცემი — არავინ დაინახოს. დღეს მადლობას ვუხდით მათ{{namesParen}} ყველაფრისთვის, რაც დაგვითმეს და არასდროს გვითხრეს. იყვნენ დიდხანს ჯანმრთელად ჩვენს გვერდით.'} },
+  da_dzma:{ icon:'siblings', category:'ოჯახი', mokle:{title:'და-ძმის სადღეგრძელო', text:'ჩვენი და-ძმის სადღეგრძელოა{{namesParen}}. ვინც ბავშვობა ერთად გავიარეთ, სიცოცხლის ბოლომდე ერთმანეთის ზურგი ვართ.'},
+    rTuli:{title:'და-ძმის სადღეგრძელო', text:'და-ძმა ერთადერთი მეგობარია, რომლის არჩევაც არ დაგვჭირვებია — ბედმა თვითონ მოგვცა. ვისურვოთ, რომ რაც არ უნდა მოხდეს, ყოველთვის ვიცოდეთ, რომ ერთმანეთის გვერდით ვდგავართ{{namesParen}}.'} },
+  bebia_babua:{ icon:'tree', category:'ოჯახი', mokle:{title:'ბებია-ბაბუის სადღეგრძელო', text:'ბებია-ბაბუის სადღეგრძელოა{{namesParen}} — ძირი, საიდანაც ჩვენი ოჯახის ხე ამოვიდა. იყვნენ ჯანმრთელად.'},
+    rTuli:{title:'ბებია-ბაბუის სადღეგრძელო', text:'ბებია-ბაბუის სიბრძნე წიგნებში არ იწერება, სუფრასთან ნაამბობში რჩება. მადლობა მათ{{namesParen}}, რომ ჩვენს ოჯახს ფესვები მისცეს, რომლებზეც დღეს ასე მაგრად ვდგავართ.'} },
+  natlia:{ icon:'shield', category:'ოჯახი', mokle:{title:'ნათლია-ნათლულის სადღეგრძელო', text:'ნათლია-ნათლულების სადღეგრძელოა{{namesParen}} — სულიერი ნათესაობა სისხლის ნათესაობაზე naklebi არ ღირს. იყვნენ ჯანმრთელად.'},
+    rTuli:{title:'ნათლია-ნათლულის სადღეგრძელო', text:'ნათლიამ ჯვრის დედასავით აგიყვანა ცხოვრებაში და მას შემდეგ ოჯახის ნაწილი გახდა — არა სისხლით, არამედ პასუხისმგებლობითა და სიყვარულით. მადლობა მათ{{namesParen}} ამ ტვირთისთვის, რომელიც სიხარულად ატარეს.'} },
+  ojaxi:{ icon:'home', category:'ოჯახი', mokle:{title:'ოჯახის სადღეგრძელო', text:'ოჯახის სადღეგრძელოა — პატარა სამყარო, სადაც ყველაზე მეტად გვიყვარვართ და ყველაზე ადვილად გვპატიობენ.'},
+    rTuli:{title:'ოჯახის სადღეგრძელო', text:'სახლი, სადაც ბრუნდები დაღლილი და გხვდებიან ისე, თითქოს არაფერი შეცვლილა — ეს არის ოჯახი. ვისურვოთ, რომ ჩვენი ოჯახის სუფრა არასდროს დაცარიელდეს და ჩვენი კარი ყოველთვის ღია იყოს ერთმანეთისთვის.'} },
+  megobroba:{ icon:'glasses', category:'გრძნობა', mokle:{title:'მეგობრობის სადღეგრძელო', text:'მეგობრობის სადღეგრძელოა. ნამდვილი მეგობარი ის კი არაა, ვინც სიხარულში გვერდით არის, არამედ ვინც უბედურებაშიც არ გტოვებს.'},
+    rTuli:{title:'მეგობრობის სადღეგრძელო', text:'ფული და დრო ბევრი რამის ყიდვა შეუძლია, მაგრამ ნამდვილი მეგობრობა არც იყიდება და არც იყიდვება. ვისურვოთ, რომ ვისაც დღეს გვერდით ვსხედვართ, წლების შემდეგაც ასევე ახლოს გვყავდეს.'} },
+  qalebi:{ icon:'flower', category:'გრძნობა', mokle:{title:'ქალების სადღეგრძელო', text:'ქალების სადღეგრძელოა — მათ გარეშე ეს სუფრაც არ იქნებოდა და ჩვენც არ ვიქნებოდით. იყვნენ ბედნიერად.'},
+    rTuli:{title:'ქალების სადღეგრძელო', text:'ქალი არის ის, ვინც ომში მამაცობას მატებს კაცს და მშვიდობაში — გონს არიგებს. დედის, დის, მეუღლისა და ქალიშვილის სადღეგრძელოა — მადლობა, რომ ჩვენს სამყაროს სილამაზეს და აზრს მატებთ.'} },
+  siyvaruli:{ icon:'heart', category:'გრძნობა', mokle:{title:'სიყვარულის სადღეგრძელო', text:'სიყვარულის სადღეგრძელოა — მასზე ლამაზი არაფერია ამქვეყნად. ვისაც უყვართ და ვისაც უყვარდებათ, მათ გაუმარჯოთ.'},
+    rTuli:{title:'სიყვარულის სადღეგრძელო', text:'სიყვარული ერთადერთი სიმდიდრეა, რომელიც რაც მეტს გასცემ, მით მეტი გრჩება. ვისურვოთ, ყველას ჰყავდეს ვინც ასე უყვარდეს და ვისაც ასე შეუყვარდეს.'} },
+  janmrTeloba:{ icon:'pulse', category:'სიცოცხლე', mokle:{title:'ჯანმრთელობის სადღეგრძელო', text:'ჯანმრთელობის სადღეგრძელოა. დანარჩენი ყველაფერი შეიძლება მოვიპოვოთ, ჯანმრთელობის გარეშე კი არაფერს ვუღირვართ.'},
+    rTuli:{title:'ჯანმრთელობის სადღეგრძელო', text:'ჯანმრთელი კაცი ხშირად ივიწყებს, ავადმყოფმა კი კარგად იცის, რომ ჯანმრთელობაზე ძვირფასი არაფერია. დავლიოთ იმისთვის, რომ ეს სუფრა ყოველთვის სავსე გვქონდეს ჯანმრთელი ხალხით.'} },
+  momavali:{ icon:'sprout', category:'სიცოცხლე', mokle:{title:'მომავლის სადღეგრძელო', text:'მომავლის სადღეგრძელოა — ჩვენი შვილებისა და ახალგაზრდობის, რომლებმაც ეს ტრადიცია ჩვენს შემდეგაც უნდა განაგრძონ.'},
+    rTuli:{title:'მომავლის სადღეგრძელო', text:'ხე, რომელსაც დღეს ვრგავთ, ჩრდილს ჩვენ არა — ჩვენს შვილებს მისცემს. ვისურვოთ, რომ ახალგაზრდობამ ეს სუფრა და მასთან ერთად პატივისცემა და სიყვარული კიდევ ბევრი თაობით განაგრძოს.'} },
+  stumrebi:{ icon:'door', category:'სიცოცხლე', mokle:{title:'სტუმარმასპინძლობის სადღეგრძელო', text:'სუფრასთან შემკრებთა სადღეგრძელოა — მასპინძელს, სტუმარს და ყველას, ვინც დღეს აქ ზის.'},
+    rTuli:{title:'სტუმარმასპინძლობის სადღეგრძელო', text:'ქართული სახლი სტუმრით მშვენდება, სტუმარი კი — ღია კარით. დავლიოთ იმისთვის, რომ ჩვენი კარი ყოველთვის ღია იყოს და ჩვენი სუფრა — მდიდარი.'} },
+  gamosalmeba:{ icon:'road', category:'დამშვიდობება', mokle:{title:'დამშვიდობების სადღეგრძელო', text:'ეს არის ჩვენი უკანასკნელი სადღეგრძელო. მადლობა, რომ დღეს ამ სუფრასთან ერთად იყავით. კარგად ბრძანდებოდეთ!'},
+    rTuli:{title:'დამშვიდობების სადღეგრძელო', text:'სუფრა, რომელიც კარგად დაიწყო, კარგადვე უნდა დასრულდეს. მადლობა ყველას, ვინც დღეს სიტყვა თქვა და ვინც უბრალოდ მოისმინა. კარგად ბრძანდებოდეთ და მალე შევხვდეთ ახალ სუფრასთან!'} },
+
+  peace_soul:{ icon:'candle', category:'ხსოვნა', mokle:{title:'სულის მშვიდობის სადღეგრძელო', text:'სულის მშვიდობის სადღეგრძელოა — {{name}}-ის სულს მშვიდობა და სინათლე დაადგეს.'},
+    rTuli:{title:'სულის მშვიდობის სადღეგრძელო', text:'ამქვეყნად დარჩენილი ტკივილი დროთა განმავლობაში წყნარდება, სიყვარული კი — არასოდეს. ვსვათ იმისთვის, რომ {{name}}-ის სულს მარადიული სინათლე ეღირსოს.'} },
+  family_strength:{ icon:'home', category:'ხსოვნა', mokle:{title:'ოჯახის სიმტკიცის სადღეგრძელო', text:'ოჯახის სიმტკიცის სადღეგრძელოა — დარჩენილებმა ერთმანეთს კარგად მოუაროთ.'},
+    rTuli:{title:'ოჯახის სიმტკიცის სადღეგრძელო', text:'დანაკლისი დროთა განმავლობაში არ ივსება, მაგრამ ერთმანეთის გვერდში დგომით უფრო ადვილად გადაიტანება. ვსვათ იმისთვის, რომ ოჯახმა ეს ტკივილი ერთად, ერთმანეთის დახმარებით გაუძლოს.'} },
+  legacy:{ icon:'book', category:'ხსოვნა', mokle:{title:'ხსოვნის სადღეგრძელო', text:'{{name}}-ის ხსოვნისა და დატოვებული საქმის სადღეგრძელოა — ეს არასდროს დაივიწყება.'},
+    rTuli:{title:'ხსოვნის სადღეგრძელო', text:'კაცი მანამ არ კვდება, სანამ მისი სახელი ვინმეს ახსოვს. {{name}}-ის სიკეთე და ნაამბობი დღეს ჩვენს გვერდით ზის, თუნდაც ცარიელი სკამივით. ხსოვნას გაუმარჯოს.'} },
+  remaining_health:{ icon:'pulse', category:'ხსოვნა', mokle:{title:'დარჩენილთა ჯანმრთელობის სადღეგრძელო', text:'დარჩენილთა ჯანმრთელობის სადღეგრძელოა.'},
+    rTuli:{title:'დარჩენილთა ჯანმრთელობის სადღეგრძელო', text:'ვინც დარჩა, მათ ჯანმრთელობა და სიგრძე სიცოცხლისა გვინდა, რომ საკმარისმა დრომ დაგვრჩეს ერთმანეთის სიყვარულისთვის.'} },
+  farewell_memorial:{ icon:'road', category:'დამშვიდობება', mokle:{title:'დამშვიდობება', text:'სუფრა მშვიდობით დაილიოს. მადლობა, რომ დღეს გვერდში იყავით.'},
+    rTuli:{title:'დამშვიდობება', text:'ეს სუფრა მწუხარებით დაიწყო, მაგრამ იმედია ერთმანეთის სიახლოვემ ტკივილი ცოტათი მაინც შეამსუბუქა. მადლობა ყველას მოსვლისთვის — {{name}} დღეს ამაყი იქნებოდა, რომ ასე შევიკერით.'} }
+};
+
+const OCCASION_REASON_KEY = { dabadeba:'dabadeba', qorwili:'qorwili', megobruli:'megobruli', ojaxuri:'ojaxuri' };
+
+/* ============ STATE ============ */
+function freshState(){
+  return {
+    difficulty:'mokle', occasion:null,
+    honoree:'', groom:'', bride:'',
+    parentsChecked:false, parents:[{name:'',deceased:false,label:'დედის სახელი'},{name:'',deceased:false,label:'მამის სახელი'}],
+    siblingsChecked:false, siblings:[{name:'',deceased:false,label:'სახელი'}],
+    grandparentsChecked:false, grandparents:[{name:'',deceased:false,label:'სახელი'}],
+    godparentsChecked:false, godparents:[{name:'',deceased:false,label:'სახელი'}],
+    toastIndex:0, textSize:'md'
+  };
+}
+let state = loadState() || freshState();
+function saveState(){ try{ localStorage.setItem('tamada_state', JSON.stringify(state)); }catch(e){} }
+function loadState(){ try{ const s=localStorage.getItem('tamada_state'); return s?JSON.parse(s):null; }catch(e){ return null; } }
+
+function collectDeceasedNames(){
+  const names=[];
+  if(state.parentsChecked) state.parents.forEach(s=>{ if(s.deceased && s.name.trim()) names.push(s.name.trim()); });
+  if(state.siblingsChecked) state.siblings.forEach(s=>{ if(s.deceased && s.name.trim()) names.push(s.name.trim()); });
+  if(state.grandparentsChecked) state.grandparents.forEach(s=>{ if(s.deceased && s.name.trim()) names.push(s.name.trim()); });
+  if(state.godparentsChecked) state.godparents.forEach(s=>{ if(s.deceased && s.name.trim()) names.push(s.name.trim()); });
+  return names;
+}
+function joinNames(list){
+  if(list.length===0) return '';
+  if(list.length===1) return list[0];
+  return list.slice(0,-1).join(', ') + ' და ' + list[list.length-1];
+}
+function namesParen(list){
+  const names = list.map(x=>x.name.trim()).filter(Boolean);
+  return names.length ? ` (${joinNames(names)})` : '';
+}
+
+function buildSequence(){
+  let seq;
+  if(state.occasion==='xsenena'){
+    seq = ['god','gardacvlili','peace_soul','mSoblebi','family_strength','legacy','remaining_health','farewell_memorial'];
+  } else {
+    seq = ['god','peace','homeland'];
+    if(collectDeceasedNames().length) seq.push('shesandobari');
+    seq.push(OCCASION_REASON_KEY[state.occasion]);
+    seq.push('mSoblebi');
+    if(state.siblingsChecked) seq.push('da_dzma');
+    if(state.grandparentsChecked) seq.push('bebia_babua');
+    if(state.godparentsChecked) seq.push('natlia');
+    seq.push('ojaxi','megobroba','qalebi','siyvaruli','janmrTeloba','momavali','stumrebi','gamosalmeba');
+  }
+  return seq;
+}
+
+function fillText(slotKey, raw){
+  let t = raw;
+  const honoree = state.honoree.trim() || (state.occasion==='xsenena' ? 'ჩვენი ახლობელი' : 'ჩვენო ძვირფასო');
+  t = t.replaceAll('{{name}}', honoree);
+  t = t.replaceAll('{{groom}}', state.groom.trim() || 'სასიძო');
+  t = t.replaceAll('{{bride}}', state.bride.trim() || 'საცოლე');
+  t = t.replaceAll('{{namesList}}', joinNames(collectDeceasedNames()) || 'ჩვენი ახლობლები');
+  if(slotKey==='mSoblebi'){ t = t.replaceAll('{{namesParen}}', namesParen(state.parentsChecked ? state.parents : [])); }
+  else if(slotKey==='da_dzma'){ t = t.replaceAll('{{namesParen}}', namesParen(state.siblings)); }
+  else if(slotKey==='bebia_babua'){ t = t.replaceAll('{{namesParen}}', namesParen(state.grandparents)); }
+  else if(slotKey==='natlia'){ t = t.replaceAll('{{namesParen}}', namesParen(state.godparents)); }
+  return t;
+}
+
+/* ============ GUIDE CONTENT ============ */
+const RULES = [
+  'თამადა ირჩევს სიტყვის რიგს — სუფრაზე არავინ საუბრობს მისი ნებართვის გარეშე, რომ სუფრამ არ დაკარგოს ერთიანობა.',
+  'დგებიან მხოლოდ განსაკუთრებულ სადღეგრძელოებზე — სამშობლოს, გარდაცვლილთა ხსოვნისა და ზოგჯერ პირველ სადღეგრძელოზეც.',
+  'ჭიქა ცარიელი არ რჩება მომდევნო სადღეგრძელომდე — სავსეა თუ ცოტათი მაინც შევსებული.',
+  'ალავერდი — თამადა სიტყვას პატივისცემით გადასცემს შემდეგს, ჩვეულებრივ უფროსს ან განსაკუთრებულ სტუმარს.',
+  'პური სუფრაზე ბოლომდე პატივით გამოიყენება — არასდროს იყრება და არ ითელება.',
+  'სტუმარს ყოველთვის პირველი პატივი ეკუთვნის — საუკეთესო ადგილი და პირველი სიტყვა ხშირად მასზეა.'
+];
+const GLOSSARY = [
+  ['მამიდა','მამის და — მამის მხრიდან დეიდა'],
+  ['დეიდა','დედის და'],
+  ['ბიძა','მამის ან დედის ძმა'],
+  ['სიდედრი','მეუღლის დედა (ქმრისთვის — ცოლის დედა)'],
+  ['სიმამრი','მეუღლის მამა (ქმრისთვის — ცოლის მამა)'],
+  ['დედამთილი','ქმრის დედა'],
+  ['მამამთილი','ქმრის მამა'],
+  ['მაზლი','ქმრის ძმა'],
+  ['რძალი','ვაჟის ან ძმის ცოლი'],
+  ['სიძე','ქალიშვილის ან დის ქმარი'],
+  ['ძმისშვილი','ძმის შვილი'],
+  ['დისშვილი','დის შვილი'],
+  ['ნათლია','მონათვლის დროს სულიერი მშობელი']
+];
+const WINES = [
+  {name:'საფერავი', color:'#7a2436', desc:'ყველაზე გავრცელებული წითელი ჯიში კახეთში — მუქი, მაღალმჟავიანი, ხშირად ხისგან და ქვევრში დაძველების შემდეგ სქელი და მდიდარი გემოთი გამოირჩევა.'},
+  {name:'რქაწითელი', color:'#cdae5e', desc:'ყველაზე ცნობილი თეთრი ჯიში — მისგან მზადდება როგორც ევროპული სტილის თეთრი ღვინო, ისე ქვევრში დადუღებული ქარვისფერი ღვინო.'},
+  {name:'ხიხვი', color:'#d9c179', desc:'არომატული თეთრი ჯიში კახეთიდან — ყვავილოვანი და თაფლისებრი ტონებით, ხშირად ქვევრში მზადდება.'},
+  {name:'მწვანე', color:'#8a9a5b', desc:'დაბალმჟავიანი თეთრი ჯიში, ხშირად რქაწითელთან ერთად გამოიყენება ქვევრის ღვინოებში.'},
+  {name:'ოჯალეში', color:'#8f3a4a', desc:'დასავლეთ საქართველოს (სამეგრელო) ჯიში — ნაზი, ხილისებრი წითელი ღვინო.'},
+  {name:'უსახელაური', color:'#a14a5c', desc:'იშვიათი, რაჭული ჯიში — მსუბუქი, ჰალსტუხისფერი წითელი ღვინო, ხშირად ნახევრადტკბილი.'}
+];
+const WINE_HISTORY = [
+  'საქართველოში ვაზის კულტურა და ღვინის დაყენება რვა ათასი წლის წინ დაიწყო — არქეოლოგებმა კახეთში იპოვეს ქვევრის ნატეხები, რომლებზეც ყურძნის კვალი აღმოაჩინეს. ეს დღემდე ცნობილი ერთ-ერთი ყველაზე ადრეული მტკიცებულებაა მსოფლიოში ღვინის დაყენების შესახებ.',
+  'ქვევრი — დიდი, კვერცხისებრი თიხის ჭურჭელი — მიწაში იფლობა და სწორედ იქ ხდება ყურძნის დადუღება და დავარგება. მიწისქვეშა ტემპერატურა თანაბარია მთელი წლის განმავლობაში, რაც ღვინოს ბუნებრივად, ტექნიკის ჩარევის გარეშე აძლევს დროს დამწიფდეს.',
+  'ქართული მეთოდით — კანთან, კურკასთან და ღეროსთან ერთად დადუღებული თეთრი ყურძნისგან მიიღება ქარვისფერი ("ქარვის") ღვინო, თავისი დამახასიათებელი ტანინითა და სიღრმით.',
+  '2013 წელს იუნესკომ ქართული ქვევრით ღვინის დაყენების მეთოდი კაცობრიობის არამატერიალური კულტურული მემკვიდრეობის ნუსხაში შეიტანა — დღეს ეს ტრადიცია ისევე ცოცხალია სოფლის ეზოებში, როგორც ათასწლეულების წინ იყო.'
+];
+const FABLE_TITLE = 'მელამ რა უთხრა ვაზს?';
+const FABLE_TEXT = [
+  'ერთხელ შემოდგომაზე, როცა ვენახი მტევნებით იყო დახუნძლული, მელამ ღობის იქიდან შეხედა და თქვა: „რა კარგად გიცხოვრია, შენ არც დათესვა გჭირდება და არც მკა — მზეზე ხარ ხოლმე და შენთვის ტკბები".',
+  'ვაზმა უპასუხა: „შენ ჩემი ფესვი არ გინახავს. ზამთარში, როცა შენ სოროში წევხარ, მე მიწისქვეშ ვძებნი წყალს, რომ გაზაფხულზე ერთი ფოთოლი მაინც ამომეშალოს. მტევანი, რომელსაც შენ ხედავ, ერთი წლის კი არა — ჩემი მთელი სიცოცხლის ნაყოფია."',
+  'მელა შერცხვა და გზას გაუდგა. მას შემდეგ, ამბობენ, ქართველი კაცი სუფრასთან სწორედ ამიტომ სვამს ყოველ ყლუპს ნელა და მადლიერებით — რადგან იცის, უკან რამდენი მიწისქვეშა შრომაა.'
+];
+
+/* ============ HELPERS ============ */
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function go(hash){ location.hash = hash; }
+const GUIDES = {
+  rules:{ icon:'book', title:'სუფრის წესები', sub:'უბრალო კანონები, რომლებზეც ქართული სუფრა დგას' },
+  glossary:{ icon:'siblings', title:'ვინ ვინ არის', sub:'ნათესაობის სახელები, რომლებსაც ხშირად ვურევთ' },
+  wines:{ icon:'leaf', title:'რომელი ღვინოა?', sub:'ქართული ვაზის რამდენიმე ცნობილი ჯიში' },
+  history:{ icon:'qvevriSmall', title:'8000 წელი ქვევრში', sub:'მოკლე ისტორია ქართული ღვინის შესახებ' },
+  fable:{ icon:'book', title:FABLE_TITLE, sub:'ძველებური იგავი სუფრისთვის' }
+};
+
+/* ============ RENDER: HOME ============ */
+function viewHome(){
+  return `<div class="view">
+    <div class="topbar" style="justify-content:center;"><div class="brandmark"><span class="glyph">◈</span> თამადა</div></div>
+    ${heroArt()}
+    <h1 class="home-title">„აწი შენ ბრძანე,<br/>დამწყებო თამადავ!“</h1>
+    <p class="home-sub">ისწავლე სუფრის რიგი და თქვი შენი პირველი სადღეგრძელო</p>
+    <button class="btn btn-primary" id="btn-start">${svg('arrowLeft')} სუფრის გაშლა</button>
+    <button class="btn btn-secondary" id="btn-library">${svg('list')} სადღეგრძელოების ნუსხა</button>
+    <div class="quicklinks">
+      <div class="qlink" data-guide="rules">${svg('book')}<span>სუფრის წესები</span></div>
+      <div class="qlink" data-guide="glossary">${svg('siblings')}<span>ვინ ვინ არის</span></div>
+      <div class="qlink" data-guide="wines">${svg('leaf')}<span>რომელი ღვინოა?</span></div>
+      <div class="qlink" data-guide="history">${svg('qvevriSmall')}<span>8000 წელი ქვევრში</span></div>
+      <div class="qlink" data-guide="fable" style="grid-column:1/-1;">${svg('book')}<span>${esc(FABLE_TITLE)}</span></div>
+    </div>
+  </div>`;
+}
+function bindHome(){
+  document.getElementById('btn-start').onclick = ()=>{ state = Object.assign(freshState(), {toastIndex:0}); saveState(); go('#/new/1'); };
+  document.getElementById('btn-library').onclick = ()=> go('#/library');
+  document.querySelectorAll('[data-guide]').forEach(el=> el.onclick = ()=> go('#/guide/'+el.dataset.guide));
+}
+
+/* ============ RENDER: STEP 1 — DIFFICULTY ============ */
+function viewDiff(){
+  return `<div class="view">
+    <div class="topbar">
+      <div class="iconbtn" id="btn-back">${svg('chevronLeft')}</div>
+      <div class="steps-dots"><span class="now"></span><span></span><span></span></div>
+      <div style="width:36px"></div>
+    </div>
+    <p class="picker-title">რა სიღრმის სუფრა გვინდა?</p>
+    ${vineRule()}
+    <div class="option-list">
+      ${DIFFICULTIES.map(d=>`<button class="option-card ${state.difficulty===d.key?'selected':''}" data-diff="${d.key}">
+        <div class="icon-badge">${svg(d.icon)}</div>
+        <div class="option-text"><b>${d.label}</b><span>${d.desc}</span></div>
+      </button>`).join('')}
+    </div>
+    <div class="bottom-bar"><button class="btn btn-primary" id="btn-next">გაგრძელება ${svg('arrowLeft')}</button></div>
+  </div>`;
+}
+function bindDiff(){
+  document.getElementById('btn-back').onclick = ()=> go('#/home');
+  document.querySelectorAll('[data-diff]').forEach(el=> el.onclick = ()=>{ state.difficulty=el.dataset.diff; saveState(); render(); });
+  document.getElementById('btn-next').onclick = ()=> go('#/new/2');
+}
+
+/* ============ RENDER: STEP 2 — OCCASION ============ */
+function viewOcc(){
+  return `<div class="view">
+    <div class="topbar">
+      <div class="iconbtn" id="btn-back">${svg('chevronLeft')}</div>
+      <div class="steps-dots"><span class="done"></span><span class="now"></span><span></span></div>
+      <div style="width:36px"></div>
+    </div>
+    <p class="picker-title">დღეს რისთვის ვიკრიბებით?</p>
+    ${vineRule()}
+    <div class="option-list">
+      ${OCCASIONS.map(o=>`<button class="option-card ${state.occasion===o.key?'selected':''}" data-occ="${o.key}">
+        <div class="icon-badge">${svg(o.icon)}</div>
+        <div class="option-text"><b>${o.label}</b></div>
+      </button>`).join('')}
+    </div>
+    <div class="bottom-bar"><button class="btn btn-primary" id="btn-next" ${state.occasion?'':'disabled'}>გაგრძელება ${svg('arrowLeft')}</button></div>
+  </div>`;
+}
+function bindOcc(){
+  document.getElementById('btn-back').onclick = ()=> go('#/new/1');
+  document.querySelectorAll('[data-occ]').forEach(el=> el.onclick = ()=>{ state.occasion=el.dataset.occ; saveState(); render(); });
+  document.getElementById('btn-next').onclick = ()=>{ if(state.occasion) go('#/new/3'); };
+}
+
+/* ============ RENDER: STEP 3 — MEMBERS ============ */
+function renderPersonList(listKey, checkedKey, groupLabel, iconKey, fixed){
+  const checked = state[checkedKey];
+  const list = state[listKey];
+  let html = `<div class="card">
+    <label class="check-row"><input type="checkbox" class="chk-toggle" data-key="${checkedKey}" ${checked?'checked':''}/>
+      <span style="display:flex;align-items:center;gap:8px;"><span class="icon-badge sm">${svg(iconKey)}</span> ${groupLabel}</span>
+    </label>`;
+  if(checked){
+    html += '<div class="sub-fields">';
+    list.forEach((item,i)=>{
+      html += `<div class="sub-name-row">
+        <input type="text" class="dyn-name" data-list="${listKey}" data-idx="${i}" placeholder="${esc(item.label||'სახელი')}" value="${esc(item.name)}"/>
+        <label class="tiny-check"><input type="checkbox" class="dyn-dec" data-list="${listKey}" data-idx="${i}" ${item.deceased?'checked':''}/> გარდაცვლილია</label>
+        ${(!fixed && list.length>1)?`<button type="button" class="remove-x" data-remove="${listKey}" data-idx="${i}">×</button>`:''}
+      </div>`;
+    });
+    if(!fixed) html += `<button type="button" class="add-link" data-add="${listKey}">+ დაამატე სახელი</button>`;
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function viewMembers(){
+  const occ = state.occasion;
+  let honoreeHTML = '';
+  if(occ==='dabadeba'){
+    honoreeHTML = `<div class="card"><div class="card-head">${svg('cake')} დღის გმირი</div>
+      <div class="field"><label>დაბადებულის სახელი *</label><input type="text" id="f-honoree" value="${esc(state.honoree)}" placeholder="მაგ. გიორგი"></div>
+    </div>`;
+  } else if(occ==='qorwili'){
+    honoreeHTML = `<div class="card"><div class="card-head">${svg('rings')} ახალდაქორწინებულები</div>
+      <div class="field"><label>სასიძოს სახელი *</label><input type="text" id="f-groom" value="${esc(state.groom)}" placeholder="მაგ. ლუკა"></div>
+      <div class="field" style="margin-bottom:0;"><label>საცოლის სახელი *</label><input type="text" id="f-bride" value="${esc(state.bride)}" placeholder="მაგ. მარიამ"></div>
+    </div>`;
+  } else if(occ==='xsenena'){
+    honoreeHTML = `<div class="card"><div class="card-head">${svg('candle')} ვის ვიხსენებთ</div>
+      <div class="field" style="margin-bottom:0;"><label>გარდაცვლილის სახელი *</label><input type="text" id="f-honoree" value="${esc(state.honoree)}" placeholder="მაგ. ვახტანგ"></div>
+    </div>`;
+  } else {
+    honoreeHTML = `<div class="card"><div class="card-head">${svg(occ==='megobruli'?'glasses':'home')} ${occ==='megobruli'?'მეგობრული სუფრა':'ოჯახური სუფრა'}</div>
+      <p style="margin:0;font-size:.82rem;color:var(--text-muted);line-height:1.6;">ცალკე დღის გმირი არ გვჭირდება — შეგიძლია პირდაპირ გააგრძელო, ან მონიშნო ქვემოთ ოჯახის წევრები.</p>
+    </div>`;
+  }
+
+  let familyHTML = '';
+  if(occ!=='xsenena'){
+    familyHTML = `
+      ${renderPersonList('parents','parentsChecked','მშობლები','umbrella',true)}
+      ${renderPersonList('siblings','siblingsChecked','და-ძმა','siblings',false)}
+      ${renderPersonList('grandparents','grandparentsChecked','ბებია-ბაბუა','tree',false)}
+      ${renderPersonList('godparents','godparentsChecked','ნათლია-ნათლულები','shield',false)}
+      <p class="hint">გარდაცვლილებად მონიშნული ახლობლები საგანგებო „შესანდობარში" მოიხსენიებიან.</p>
+    `;
+  }
+
+  return `<div class="view">
+    <div class="topbar">
+      <div class="iconbtn" id="btn-back">${svg('chevronLeft')}</div>
+      <div class="steps-dots"><span class="done"></span><span class="done"></span><span class="now"></span></div>
+      <div style="width:36px"></div>
+    </div>
+    <p class="picker-title">სუფრის წევრები</p>
+    ${vineRule()}
+    ${honoreeHTML}
+    ${familyHTML}
+    <div class="bottom-bar"><button class="btn btn-primary" id="btn-generate">გაშალე სუფრა ${svg('cup')}</button></div>
+  </div>`;
+}
+function bindMembers(){
+  document.getElementById('btn-back').onclick = ()=> go('#/new/2');
+  const fh = document.getElementById('f-honoree'); if(fh) fh.oninput = e=>{ state.honoree=e.target.value; saveState(); };
+  const fg = document.getElementById('f-groom'); if(fg) fg.oninput = e=>{ state.groom=e.target.value; saveState(); };
+  const fb = document.getElementById('f-bride'); if(fb) fb.oninput = e=>{ state.bride=e.target.value; saveState(); };
+  document.querySelectorAll('.chk-toggle').forEach(el=> el.onchange = ()=>{ state[el.dataset.key]=el.checked; saveState(); render(); });
+  document.querySelectorAll('.dyn-name').forEach(el=> el.oninput = ()=>{ state[el.dataset.list][+el.dataset.idx].name = el.value; saveState(); });
+  document.querySelectorAll('.dyn-dec').forEach(el=> el.onchange = ()=>{ state[el.dataset.list][+el.dataset.idx].deceased = el.checked; saveState(); });
+  document.querySelectorAll('[data-add]').forEach(el=> el.onclick = ()=>{ state[el.dataset.add].push({name:'',deceased:false,label:'სახელი'}); saveState(); render(); });
+  document.querySelectorAll('[data-remove]').forEach(el=> el.onclick = ()=>{ state[el.dataset.remove].splice(+el.dataset.idx,1); saveState(); render(); });
+  document.getElementById('btn-generate').onclick = ()=>{
+    const occ = state.occasion;
+    if(occ==='dabadeba' && !state.honoree.trim()){ alert('გთხოვთ, მიუთითეთ დაბადებულის სახელი'); return; }
+    if(occ==='qorwili' && (!state.groom.trim() || !state.bride.trim())){ alert('გთხოვთ, მიუთითეთ ორივე სახელი'); return; }
+    if(occ==='xsenena' && !state.honoree.trim()){ alert('გთხოვთ, მიუთითეთ სახელი'); return; }
+    state.toastIndex = 0; saveState(); go('#/toast');
+  };
+}
+
+/* ============ RENDER: TOAST VIEWER ============ */
+function viewToast(){
+  const seq = buildSequence();
+  const total = seq.length;
+  const i = Math.min(state.toastIndex, total-1);
+  if(i<0 || total===0) return `<div class="view"><p>ვერაფერი მოიძებნა.</p></div>`;
+  const slotKey = seq[i];
+  const slot = SLOTS[slotKey];
+  const content = slot[state.difficulty];
+  const text = fillText(slotKey, content.text);
+  const pct = Math.round(((i+1)/total)*100);
+  const sizeAttr = state.textSize==='lg' ? 'lg' : (state.textSize==='sm' ? 'sm' : '');
+  return `<div class="view">
+    <div class="toast-topbar">
+      <div class="iconbtn" id="btn-close">${svg('close')}</div>
+      <div class="brandmark" style="font-size:.85rem;">თამადა</div>
+      <div class="iconbtn" id="btn-size" style="font-size:.62rem;font-weight:700;">Aა</div>
+    </div>
+    <div class="toast-progress"><i style="width:${pct}%"></i></div>
+    <p class="toast-count">${i+1} / ${total} · სადღეგრძელო</p>
+    <div class="toast-icon">${svg(slot.icon)}</div>
+    <p class="toast-kicker">${esc(slot.category)}</p>
+    <p class="toast-name">${esc(content.title)}</p>
+    <div class="toast-body" data-size="${sizeAttr}">${esc(text)}</div>
+    <div class="toast-actions">
+      <div class="icon-btn" id="btn-copy" title="კოპირება">${svg('share')}</div>
+      ${i>0?`<div class="icon-btn" id="btn-prev" title="წინა">${svg('chevronLeft')}</div>`:''}
+      <button class="next-btn" id="btn-next">${i===total-1?'დასრულება':'შემდეგი'} ${svg('arrowLeft')}</button>
+    </div>
+  </div>`;
+}
+function viewToastDone(){
+  return `<div class="view">
+    <div class="toast-topbar"><div class="iconbtn" id="btn-close">${svg('close')}</div><div class="brandmark" style="font-size:.85rem;">თამადა</div><div style="width:36px"></div></div>
+    <div class="toast-done">
+      ${heroArt()}
+      <h2>სუფრა დასრულდა</h2>
+      <p style="color:var(--text-faint);font-size:.85rem;margin-bottom:26px;">იმედია, კარგად ბრძანდებოდით. გილოცავთ პირველი (ან კიდევ ერთი) წარმატებული სუფრის გამართვას!</p>
+      <button class="btn btn-primary" id="btn-again">ახალი სუფრა ${svg('arrowLeft')}</button>
+      <button class="btn btn-secondary" id="btn-home">მთავარ გვერდზე დაბრუნება</button>
+    </div>
+  </div>`;
+}
+function bindToast(){
+  const seq = buildSequence();
+  const total = seq.length;
+  document.getElementById('btn-close').onclick = ()=>{ if(confirm('სუფრის დატოვება? პროგრესი შენახული დარჩება.')) go('#/home'); };
+  document.getElementById('btn-size').onclick = ()=>{
+    state.textSize = state.textSize==='md' ? 'lg' : (state.textSize==='lg' ? 'sm' : 'md'); saveState(); render();
+  };
+  document.getElementById('btn-copy').onclick = ()=>{
+    const slotKey = seq[state.toastIndex]; const slot = SLOTS[slotKey]; const content = slot[state.difficulty];
+    const text = fillText(slotKey, content.text);
+    const full = content.title + '\n\n' + text;
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(full).then(()=>flashCopied()); }
+    else { flashCopied(); }
+  };
+  const prevBtn = document.getElementById('btn-prev'); if(prevBtn) prevBtn.onclick = ()=>{ state.toastIndex=Math.max(0,state.toastIndex-1); saveState(); render(); };
+  document.getElementById('btn-next').onclick = ()=>{
+    if(state.toastIndex < total-1){ state.toastIndex++; saveState(); render(); }
+    else { go('#/toast-done'); }
+  };
+}
+function flashCopied(){
+  const b = document.getElementById('btn-copy'); if(!b) return;
+  b.classList.add('on'); setTimeout(()=>b.classList.remove('on'), 900);
+}
+function bindToastDone(){
+  document.getElementById('btn-close').onclick = ()=> go('#/home');
+  document.getElementById('btn-home').onclick = ()=> go('#/home');
+  document.getElementById('btn-again').onclick = ()=>{ state = Object.assign(freshState(),{toastIndex:0}); saveState(); go('#/new/1'); };
+}
+
+/* ============ RENDER: LIBRARY ============ */
+let libFilter = 'all';
+function viewLibrary(){
+  const tabs = [{key:'all',label:'ყველა'}].concat(OCCASIONS.map(o=>({key:o.key,label:o.label})));
+  const prevState = state;
+  const demoState = Object.assign(freshState(), {
+    difficulty: prevState.difficulty,
+    honoree:'გიორგი', groom:'ლუკა', bride:'მარიამ'
+  });
+  state = demoState;
+  let rows = [];
+  OCCASIONS.forEach(o=>{
+    if(libFilter!=='all' && libFilter!==o.key) return;
+    state.occasion = o.key;
+    const seq = buildSequence();
+    seq.forEach(slotKey=>{
+      const slot = SLOTS[slotKey]; const content = slot[demoState.difficulty] || slot['mokle'];
+      rows.push({ occLabel:o.label, title:content.title, text: fillText(slotKey, content.text), icon: slot.icon });
+    });
+  });
+  state = prevState;
+  return `<div class="view">
+    <div class="topbar">
+      <div class="iconbtn" id="btn-back">${svg('chevronLeft')}</div>
+      <div class="brandmark" style="font-size:.95rem;">ნუსხა</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="lib-tabs">
+      ${tabs.map(t=>`<div class="lib-tab ${libFilter===t.key?'selected':''}" data-tab="${t.key}">${t.label}</div>`).join('')}
+    </div>
+    <div>
+      ${rows.map(r=>`<div class="lib-item">
+        <div class="lt">${esc(r.occLabel)}</div>
+        <div class="ln">${esc(r.title)}</div>
+        <p>${esc(r.text)}</p>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function bindLibrary(){
+  document.getElementById('btn-back').onclick = ()=> go('#/home');
+  document.querySelectorAll('[data-tab]').forEach(el=> el.onclick = ()=>{ libFilter = el.dataset.tab; render(); });
+}
+
+/* ============ RENDER: GUIDE PAGES ============ */
+function viewGuide(slug){
+  const g = GUIDES[slug] || GUIDES.rules;
+  let body = '';
+  if(slug==='rules'){
+    body = RULES.map((r,i)=>`<div class="rule-card"><div class="rule-num">${i+1}</div><p>${esc(r)}</p></div>`).join('');
+  } else if(slug==='glossary'){
+    body = `<div class="card">${GLOSSARY.map(([t,d])=>`<div class="glossary-row"><div class="glossary-term">${esc(t)}</div><div class="glossary-def">${esc(d)}</div></div>`).join('')}</div>`;
+  } else if(slug==='wines'){
+    body = WINES.map(w=>`<div class="wine-card"><div class="wt"><span class="wine-dot" style="background:${w.color}"></span>${esc(w.name)}</div><p>${esc(w.desc)}</p></div>`).join('');
+  } else if(slug==='history'){
+    body = `<div class="prose">${WINE_HISTORY.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+  } else if(slug==='fable'){
+    body = `<div class="prose">${FABLE_TEXT.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+  }
+  return `<div class="view">
+    <div class="topbar">
+      <div class="iconbtn" id="btn-back">${svg('chevronLeft')}</div>
+      <div class="brandmark" style="font-size:.9rem;">თამადა</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="guide-hero">
+      <div class="icon-badge">${svg(g.icon)}</div>
+      <h1>${esc(g.title)}</h1>
+      <p>${esc(g.sub)}</p>
+    </div>
+    ${body}
+  </div>`;
+}
+function bindGuide(){
+  document.getElementById('btn-back').onclick = ()=> go('#/home');
+}
+
+/* ============ ROUTER ============ */
+function render(){
+  const app = document.getElementById('app');
+  const hash = location.hash || '#/home';
+  if(hash==='#/home'){ app.innerHTML = viewHome(); bindHome(); }
+  else if(hash==='#/new/1'){ app.innerHTML = viewDiff(); bindDiff(); }
+  else if(hash==='#/new/2'){ app.innerHTML = viewOcc(); bindOcc(); }
+  else if(hash==='#/new/3'){ app.innerHTML = viewMembers(); bindMembers(); }
+  else if(hash==='#/toast'){ app.innerHTML = viewToast(); bindToast(); }
+  else if(hash==='#/toast-done'){ app.innerHTML = viewToastDone(); bindToastDone(); }
+  else if(hash==='#/library'){ app.innerHTML = viewLibrary(); bindLibrary(); }
+  else if(hash.indexOf('#/guide/')===0){ const slug = hash.replace('#/guide/',''); app.innerHTML = viewGuide(slug); bindGuide(); }
+  else { app.innerHTML = viewHome(); bindHome(); }
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', render);
+window.addEventListener('DOMContentLoaded', ()=>{
+  render();
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+});
+</script>
+</body>
+</html>
